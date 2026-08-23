@@ -1,8 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 
-export const dynamic = 'force-static';
-
 const ALLOWED_FIELDS = ['name', 'bio', 'avatar_url', 'username', 'website', 'nationality', 'email', 'birth_date', 'categories', 'discipline', 'user_type', 'lang'];
 
 export async function POST(request: NextRequest) {
