@@ -83,11 +83,14 @@ export default function CreateVideoModal({ visible, onClose, onPublished, author
 
       const ext = file.name.split('.').pop()?.toLowerCase() ?? 'mp4';
       const filePath = `videos/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
-      const bytes = await file.arrayBuffer();
       setUploadProgress(30);
 
-      const { error: upErr } = await supabase.storage.from('media').upload(filePath, bytes, { contentType: file.type, upsert: false });
-      if (upErr) { setError(`Errore upload: ${upErr.message}`); return; }
+      const { error: upErr } = await supabase.storage.from('media').upload(filePath, file, { contentType: file.type, upsert: false });
+      if (upErr) {
+        console.error('[CreateVideoModal] upload error:', upErr);
+        setError(`Errore upload: ${upErr.message}`);
+        return;
+      }
       setUploadProgress(80);
 
       const { data: urlData } = supabase.storage.from('media').getPublicUrl(filePath);
@@ -105,7 +108,11 @@ export default function CreateVideoModal({ visible, onClose, onPublished, author
         privacy,
         ...(selectedGroup ? { group_id: selectedGroup.id, group_name: selectedGroup.name } : {}),
       });
-      if (insertErr) { setError(`Errore pubblicazione: ${insertErr.message}`); return; }
+      if (insertErr) {
+        console.error('[CreateVideoModal] insert error:', insertErr);
+        setError(`Errore pubblicazione: ${insertErr.message}`);
+        return;
+      }
 
       setUploadProgress(100);
       onPublished?.();
