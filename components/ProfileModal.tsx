@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import { compressImage } from '@/lib/compressImage';
 import { createNotification } from '@/lib/notifications';
 import AvatarImg from './AvatarImg';
 import AdminPanelModal from './AdminPanelModal';
@@ -287,11 +288,12 @@ if (me) {
   };
 
   const handlePickAvatar = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !profile) return;
+    const picked = e.target.files?.[0];
+    if (!picked || !profile) return;
     setUploadingAvatar(true);
     (async () => {
       try {
+        const file = await compressImage(picked, { maxDimension: 800 });
         const ext = file.name.split('.').pop()?.toLowerCase() ?? 'jpg';
         const filePath = `avatars/${profile.id}_${Date.now()}.${ext}`;
         const { error } = await supabase.storage.from('media').upload(filePath, file, { contentType: file.type, upsert: true });

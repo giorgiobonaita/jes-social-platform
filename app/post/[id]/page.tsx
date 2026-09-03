@@ -28,6 +28,21 @@ async function getPostOg(id: string) {
   return { post, userName: user?.name || 'JES' };
 }
 
+// Tronca il testo a maxLen caratteri (rispettando i limiti delle anteprime social).
+function truncate(text: string, maxLen: number): string {
+  if (text.length <= maxLen) return text;
+  return text.slice(0, maxLen - 1).trimEnd() + '…';
+}
+
+// Converte l'URL pubblico di uno storage Supabase in un URL trasformato:
+// 1200x630 (rapporto 1.91:1 richiesto dai social), ritaglio "cover", qualità 75
+// -> risolve aspect ratio errato e immagini troppo pesanti nell'anteprima.
+function toOgImage(url: string): string {
+  if (!url.includes('/storage/v1/object/public/')) return url;
+  const transformed = url.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/');
+  return `${transformed}?width=1200&height=630&resize=cover&quality=75`;
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   if (!id || id === '_') return {};
@@ -35,21 +50,24 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     const result = await getPostOg(id);
     if (!result) return {};
     const { post, userName } = result;
-    const description = post.caption || `${userName} su JES Social`;
-    const imageUrl: string = (post.image_url || post.image_urls?.[0] || 'https://jessocial.com/logo.png') as string;
+    const rawDescription = post.caption || `${userName} su JES Social`;
+    const metaDescription = truncate(rawDescription, 160);   // Google ~150-160
+    const socialDescription = truncate(rawDescription, 200);  // OG / X
+    const rawImage: string = (post.image_url || post.image_urls?.[0] || 'https://jessocial.com/logo.png') as string;
+    const imageUrl = toOgImage(rawImage);
     return {
       title: `${userName} su JES Social`,
-      description,
+      description: metaDescription,
       openGraph: {
         title: `${userName} su JES Social`,
-        description,
+        description: socialDescription,
         siteName: 'JES',
         images: [{ url: imageUrl, width: 1200, height: 630, alt: userName }],
       },
       twitter: {
         card: 'summary_large_image',
         title: `${userName} su JES Social`,
-        description,
+        description: socialDescription,
         images: [imageUrl],
       },
     };

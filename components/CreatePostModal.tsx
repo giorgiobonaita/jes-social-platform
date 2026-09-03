@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { containsBlacklistedWord } from '@/lib/blacklist';
+import { compressImage } from '@/lib/compressImage';
 import { useLang } from '@/lib/i18n';
 
 const ORANGE = '#F07B1D';
@@ -82,7 +83,8 @@ export default function CreatePostModal({ visible, onClose, onPublished, authorU
     setInputKey(k => k + 1);
   };
 
-  const uploadImage = async (file: File): Promise<string> => {
+  const uploadImage = async (rawFile: File): Promise<string> => {
+    const file = await compressImage(rawFile);
     const ext = file.name.split('.').pop()?.toLowerCase() ?? 'jpg';
     const filePath = `posts/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
     const bytes = await file.arrayBuffer();

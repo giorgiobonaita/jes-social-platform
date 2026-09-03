@@ -3,6 +3,7 @@ import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { updateUser } from '@/lib/updateUser';
+import { compressImage } from '@/lib/compressImage';
 import { useLang } from '@/lib/i18n';
 
 export default function OnboardingPhotoPage() {
@@ -30,11 +31,12 @@ export default function OnboardingPhotoPage() {
       const { data: dbUser } = await supabase.from('users').select('id').eq('auth_id', user.id).single();
       if (!dbUser) { router.push('/onboarding/categories'); return; }
 
-      const ext = photoFile.name.split('.').pop()?.toLowerCase() ?? 'jpg';
+      const uploadFile = await compressImage(photoFile, { maxDimension: 800 });
+      const ext = uploadFile.name.split('.').pop()?.toLowerCase() ?? 'jpg';
       const filePath = `avatars/${dbUser.id}_${Date.now()}.${ext}`;
-      const bytes = await photoFile.arrayBuffer();
+      const bytes = await uploadFile.arrayBuffer();
       const { error: uploadErr } = await supabase.storage
-        .from('media').upload(filePath, bytes, { contentType: photoFile.type, upsert: true });
+        .from('media').upload(filePath, bytes, { contentType: uploadFile.type, upsert: true });
       if (!uploadErr) {
         const { data: urlData } = supabase.storage.from('media').getPublicUrl(filePath);
         await updateUser({ avatar_url: `${urlData.publicUrl}?t=${Date.now()}` });

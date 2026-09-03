@@ -1,6 +1,7 @@
 ﻿'use client';
 import { useState, useEffect, useCallback, useRef, memo } from 'react';
 import { supabase } from '@/lib/supabase';
+import { compressImage } from '@/lib/compressImage';
 import { createNotification } from '@/lib/notifications';
 import AvatarImg from './AvatarImg';
 import { useLang, T } from '@/lib/i18n';
@@ -109,8 +110,9 @@ const ComposeBox = memo(function ComposeBox({ myAvatar, myId, groupId, groupName
     try {
       let imageUrl: string | null = null;
       const fileInput = fileRef.current;
-      const file = fileInput ? (fileInput as any)._file as File | undefined : undefined;
-      if (file) {
+      const picked = fileInput ? (fileInput as any)._file as File | undefined : undefined;
+      if (picked) {
+        const file = await compressImage(picked);
         const ext = file.name.split('.').pop()?.toLowerCase() ?? 'jpg';
         const filePath = `posts/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
         const { error: upErr } = await supabase.storage.from('media').upload(filePath, file, { contentType: file.type, upsert: false });
@@ -269,10 +271,11 @@ export default function GroupDetail({ group, joined, onBack, onToggleJoin, onPos
   useEffect(() => { loadPosts(); }, [loadPosts]);
 
   const handleCoverChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const picked = e.target.files?.[0];
+    if (!picked) return;
     setUploadingCover(true);
     try {
+      const file = await compressImage(picked);
       const ext = file.name.split('.').pop()?.toLowerCase() ?? 'jpg';
       const filePath = `posts/cover_${group.id}_${Date.now()}.${ext}`;
       const { error: upErr } = await supabase.storage.from('media').upload(filePath, file, { contentType: file.type, upsert: true });

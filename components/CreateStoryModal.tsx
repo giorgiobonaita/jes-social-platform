@@ -1,6 +1,7 @@
 ﻿'use client';
 import { useState, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
+import { compressImage } from '@/lib/compressImage';
 import { useLang } from '@/lib/i18n';
 
 const ORANGE = '#F07B1D';
@@ -75,10 +76,11 @@ export default function CreateStoryModal({ visible, onClose, onPublished, author
         if (userErr || !dbUser) throw new Error(t('profile_not_found'));
         storyUserId = dbUser.id;
       }
-      const ext = file.name.split('.').pop()?.toLowerCase() ?? 'jpg';
+      const uploadFile = await compressImage(file);
+      const ext = uploadFile.name.split('.').pop()?.toLowerCase() ?? 'jpg';
       const filePath = `stories/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
-      const bytes = await file.arrayBuffer();
-      const { error: uploadErr } = await supabase.storage.from('media').upload(filePath, bytes, { contentType: file.type, upsert: false });
+      const bytes = await uploadFile.arrayBuffer();
+      const { error: uploadErr } = await supabase.storage.from('media').upload(filePath, bytes, { contentType: uploadFile.type, upsert: false });
       if (uploadErr) throw new Error(uploadErr.message);
       const { data: urlData } = supabase.storage.from('media').getPublicUrl(filePath);
       const expires = new Date();
