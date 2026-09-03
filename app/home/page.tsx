@@ -1105,6 +1105,19 @@ const { t, lang } = useLang();
   const allPosts = useMemo(() => [...groupPosts, ...dbPosts], [groupPosts, dbPosts]);
   const feedData = useMemo(() => buildFeed(allPosts, myUsername, userType, categoryScores, interests, algoActive, isAndroid), [allPosts, myUsername, userType, categoryScores, interests, algoActive, isAndroid]);
 
+  // Apre il profilo di un utente in modo robusto: su web risolve sempre lo username
+  // reale dall'id (ignorando eventuali fallback tipo "utente") e naviga a /profile/{username};
+  // se manca lo username o siamo su mobile, apre il ProfileModal per id.
+  const openUserProfile = async (uid?: string) => {
+    if (!uid) return;
+    if (!isNative) {
+      const { data } = await supabase.from('users').select('username').eq('id', uid).single();
+      if (data?.username) { router.push(`/profile/${data.username}`); return; }
+    }
+    setProfileTargetUserId(uid);
+    setProfileVisible(true);
+  };
+
   // Handle jes* query params from admin "Pubblica su JES" flow
   useEffect(() => {
     const jesPost  = searchParams.get('jesPost');
@@ -1448,7 +1461,7 @@ const { t, lang } = useLang();
               currentUserAvatar={currentUserAvatar}
               currentUsername={myUsername}
               onComment={() => { setCommentsPostId(item.id); setCommentsAuthorId(item.userId); setCommentsVisible(true); }}
-              onUserPress={(uid, username) => { if (username && !isNative) router.push(`/profile/${username}`); else { setProfileTargetUserId(uid); setProfileVisible(true); } }}
+              onUserPress={(uid) => { openUserProfile(uid); }}
               onDelete={() => setDbPosts(prev => prev.filter(p => p.id !== item.id))}
               onBlock={(uid) => { setDbPosts(prev => prev.filter(p => p.userId !== uid)); setStories(prev => prev.filter(s => s.userId !== uid)); }}
               isAdmin={isAdmin}
@@ -1517,18 +1530,18 @@ const { t, lang } = useLang();
             stories: g.stories.filter(s => s.id !== deletedId),
           })).filter(g => g.stories.length > 0));
         }}
-        onUserPress={async (uid) => { setStoryVisible(false); if (!isNative) { const { data } = await supabase.from('users').select('username').eq('id', uid).single(); if (data?.username) { router.push(`/profile/${data.username}`); return; } } setProfileTargetUserId(uid); setProfileVisible(true); }}
+        onUserPress={(uid) => { setStoryVisible(false); openUserProfile(uid); }}
       />
       <CommentsModal visible={commentsVisible} postId={commentsPostId} postAuthorId={commentsAuthorId} onClose={() => { setCommentsVisible(false); setCommentsPostId(null); setCommentsAuthorId(null); }}
-        onUserPress={(uid) => { setCommentsVisible(false); setProfileTargetUserId(uid); setProfileVisible(true); }} />
+        onUserPress={(uid) => { setCommentsVisible(false); openUserProfile(uid); }} />
       <SearchModal visible={searchVisible} onClose={() => setSearchVisible(false)}
-        onUserPress={async uid => { if (!isNative) { const { data } = await supabase.from('users').select('username').eq('id', uid).single(); if (data?.username) { router.push(`/profile/${data.username}`); return; } } setProfileTargetUserId(uid); setProfileVisible(true); }}
+        onUserPress={uid => { openUserProfile(uid); }}
         onGroupPress={gid => { setGroupsInitialId(gid); setGroupsVisible(true); }}
         onPostPress={(_, url) => { setImageViewerUrl(url); setImageViewerVisible(true); }} />
       <NotificationsModal
         visible={notifVisible}
         onClose={() => setNotifVisible(false)}
-        onOpenProfile={uid => { setNotifVisible(false); setProfileTargetUserId(uid); setProfileVisible(true); }}
+        onOpenProfile={uid => { setNotifVisible(false); openUserProfile(uid); }}
         onOpenPost={async postId => {
           setNotifVisible(false);
           const { data: pd } = await supabase.from('posts').select('user_id').eq('id', postId).single();
@@ -1549,7 +1562,7 @@ const { t, lang } = useLang();
           setTimeout(() => { if (type === 'post') setCreatePostVisible(true); else setCreateStoryVisible(true); }, 700);
         }}
       />
-      <ChatModal visible={chatVisible} openWithUserId={chatOpenWith?.userId} openWithName={chatOpenWith?.name} openWithAvatar={chatOpenWith?.avatar} onClose={() => { setChatVisible(false); setChatOpenWith(null); }} />
+      <ChatModal visible={chatVisible} openWithUserId={chatOpenWith?.userId} openWithName={chatOpenWith?.name} openWithAvatar={chatOpenWith?.avatar} onClose={() => { setChatVisible(false); setChatOpenWith(null); }} onUserPress={(uid) => { setChatVisible(false); openUserProfile(uid); }} />
       <GroupsModal visible={groupsVisible} initialGroupId={groupsInitialId}
         onClose={() => { setGroupsVisible(false); setGroupsInitialId(undefined); }}
         onPostPublished={(post: any) => setGroupPosts(prev => [post, ...prev])} />

@@ -39,9 +39,10 @@ interface Props {
   openWithUserId?: string | null;
   openWithName?: string;
   openWithAvatar?: string | null;
+  onUserPress?: (userId: string) => void;
 }
 
-export default function ChatModal({ visible, onClose, openWithUserId, openWithName, openWithAvatar }: Props) {
+export default function ChatModal({ visible, onClose, openWithUserId, openWithName, openWithAvatar, onUserPress }: Props) {
   const { t, lang } = useLang();
   const tl = (k: string) => T[lang][k] ?? T['en'][k] ?? k;
   const fmt = (iso: string) => fmtTime(iso, lang.replace('_', '-'), tl('yesterday'));
@@ -267,7 +268,8 @@ export default function ChatModal({ visible, onClose, openWithUserId, openWithNa
           </svg>
         </button>
         {activeId ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: onUserPress ? 'pointer' : 'default' }}
+            onClick={() => { if (onUserPress && activeId) onUserPress(activeId); }}>
             <AvatarImg uri={activeAvatar} size={32} seed={activeName} />
             <span style={{ fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: 17, color: '#111' }}>{activeName}</span>
           </div>

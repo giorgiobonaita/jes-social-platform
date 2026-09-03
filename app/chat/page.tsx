@@ -30,6 +30,11 @@ function ChatPageInner() {
       openWithUserId={openWithUserId}
       openWithName={openWithName}
       openWithAvatar={openWithAvatar}
+      onUserPress={(uid) => {
+        supabase.from('users').select('username').eq('id', uid).single().then(({ data }) => {
+          if (data?.username) router.push(`/profile/${data.username}`);
+        });
+      }}
     />
   );
 }

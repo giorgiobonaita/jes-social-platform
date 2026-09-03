@@ -50,7 +50,9 @@ export default function ProfilePageClient({ username }: Props) {
       }}
       onRequestViewUser={(userId) => {
         supabase.from('users').select('username').eq('id', userId).single().then(({ data }) => {
-          if (data?.username) router.push(`/profile/${data.username}`);
+          if (data?.username) { router.push(`/profile/${data.username}`); return; }
+          // Utente senza username: mostralo comunque nel modal per id
+          setTargetUserId(userId);
         });
       }}
       onPostAsJes={(jesUserId, type) => {
