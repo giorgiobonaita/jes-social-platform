@@ -15,7 +15,7 @@ export default function AppDownloadBanner() {
     if (isNative) return;
 
     // Mostra solo su dispositivi mobile (touch)
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     if (!isMobile) return;
 
     setVisible(true);
@@ -28,10 +28,14 @@ export default function AppDownloadBanner() {
 
   if (!visible) return null;
 
-  // Solo Android per ora
-  const isAndroid = /Android/i.test(navigator.userAgent);
-  if (!isAndroid) return null;
-  const storeUrl = 'https://play.google.com/store/apps/details?id=com.jes.social&hl=it';
+  const ua = navigator.userAgent;
+  const isAndroid = /Android/i.test(ua);
+  // iPhone/iPod, iPad (anche iPadOS 13+ che si presenta come Mac con touch)
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  if (!isAndroid && !isIOS) return null;
+  const storeUrl = isIOS
+    ? 'https://apps.apple.com/app/id6796725732'
+    : 'https://play.google.com/store/apps/details?id=com.jes.social&hl=it';
 
   return (
     <div style={{
