@@ -87,7 +87,7 @@ export default function SettingsPage() {
 
   return (
     <>
-    <div style={{ position: 'fixed', inset: 0, background: '#fff', display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-body)' }}>
+    <div className="app-screen" style={{ position: 'fixed', inset: 0, background: '#fff', display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-body)' }}>
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 20px', paddingTop: 'calc(12px + env(safe-area-inset-top, 0px))', borderBottom: '1px solid #F0F0F0', background: '#fff', flexShrink: 0 }}>
         {backBtn}

@@ -151,7 +151,7 @@ export default function GroupsModal({ visible, onClose, onPostPublished, initial
   if (!visible) return null;
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 200, backgroundColor: '#F5F5F5', display: 'flex', flexDirection: 'column' }}>
+    <div className="app-screen" style={{ position: 'fixed', inset: 0, zIndex: 200, backgroundColor: '#F5F5F5', display: 'flex', flexDirection: 'column' }}>
 
       {/* ── LISTA ── */}
       {screen === 'list' && (

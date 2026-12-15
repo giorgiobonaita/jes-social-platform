@@ -191,7 +191,7 @@ export default function NotificationsModal({ visible, onClose, onOpenProfile, on
   if (!mounted || !visible) return null;
 
   const modal = (
-    <div style={{
+    <div className="app-screen" style={{
       position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
       zIndex: 9999, backgroundColor: '#fff',
       display: 'flex', flexDirection: 'column',

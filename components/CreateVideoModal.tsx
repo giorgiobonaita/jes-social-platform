@@ -129,7 +129,7 @@ export default function CreateVideoModal({ visible, onClose, onPublished, author
   const ORANGE = '#F07B1D';
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#fff', display: 'flex', flexDirection: 'column' }}>
+    <div className="app-screen" style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#fff', display: 'flex', flexDirection: 'column' }}>
 
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', paddingTop: 'calc(14px + var(--sat))', borderBottom: '1px solid #F0F0F0', flexShrink: 0 }}>

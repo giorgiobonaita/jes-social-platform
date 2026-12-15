@@ -149,7 +149,7 @@ export default function SearchModal({ visible, onClose, onUserPress, onGroupPres
   if (!visible) return null;
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 200, backgroundColor: '#fff', display: 'flex', flexDirection: 'column' }}>
+    <div className="app-screen" style={{ position: 'fixed', inset: 0, zIndex: 200, backgroundColor: '#fff', display: 'flex', flexDirection: 'column' }}>
       {/* Search bar */}
       <div style={{ display: 'flex', alignItems: 'center', padding: '12px 16px', paddingTop: 'calc(12px + var(--sat))', borderBottom: '1px solid #F0F0F0', gap: 12 }}>
         <button onClick={onClose} style={{ padding: 4, background: 'none', border: 'none', cursor: 'pointer', display: 'flex' }}>

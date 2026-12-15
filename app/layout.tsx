@@ -3,6 +3,7 @@ import "./globals.css";
 import OfflineScreen from "@/components/OfflineScreen";
 import AppDownloadBanner from "@/components/AppDownloadBanner";
 import SafeAreaInit from "@/components/SafeAreaInit";
+import SideNav from "@/components/SideNav";
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -42,6 +43,7 @@ export default function RootLayout({
       </head>
       <body>
         <SafeAreaInit />
+        <SideNav />
         {children}
         <OfflineScreen />
         <AppDownloadBanner />

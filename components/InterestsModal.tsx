@@ -52,7 +52,7 @@ export default function InterestsModal({ userId, onDone }: Props) {
   };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#fff', display: 'flex', flexDirection: 'column', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+    <div className="app-screen" style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#fff', display: 'flex', flexDirection: 'column', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
       <div style={{ padding: '48px 24px 24px' }}>
         <h1 style={{ fontFamily: 'Poppins, sans-serif', fontSize: 26, fontWeight: 800, color: '#111', marginBottom: 8 }}>
           Cosa ti piace? ✨

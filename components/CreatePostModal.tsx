@@ -141,7 +141,7 @@ export default function CreatePostModal({ visible, onClose, onPublished, authorU
   if (!visible) return null;
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 200, backgroundColor: '#fff', display: 'flex', flexDirection: 'column' }}>
+    <div className="app-screen" style={{ position: 'fixed', inset: 0, zIndex: 200, backgroundColor: '#fff', display: 'flex', flexDirection: 'column' }}>
 
       {step === 'picker' && (
         <>

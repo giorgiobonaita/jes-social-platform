@@ -1,4 +1,4 @@
-﻿/* ── Reset & Base ── */
+/* ── Reset & Base ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
@@ -579,23 +579,63 @@ html, body { height: 100%; font-family: var(--font-body); background: #FFFFFF; c
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ── Desktop layout ── */
-@media (min-width: 768px) {
-  body { background: #fff; }
-  .home-page { max-width: 100%; margin: 0; box-shadow: none; }
-  .bottom-nav { max-width: 100%; left: 0; transform: none; right: 0; }
+/* ── Menu laterale (solo PC) ── */
+.side-nav { display: none; }
 
-  /* Profile panel: side panel on desktop */
-  .pm-panel {
-    position: fixed !important;
-    right: 0 !important;
-    left: auto !important;
-    top: 0 !important;
-    bottom: 0 !important;
-    width: 460px !important;
-    border-left: 1px solid #EEEEEE !important;
-    box-shadow: -8px 0 32px rgba(0,0,0,.07) !important;
-    overflow-y: auto !important;
-    background: #fff;
+/* ── Tablet e PC ── */
+@media (min-width: 768px) {
+  body { --nav-w: 0px; --col: 640px; background: #F7F7F7; }
+
+  /* Schermate a tutto schermo -> colonna centrata */
+  .app-screen {
+    left: calc(var(--nav-w) + (100vw - var(--nav-w) - var(--col)) / 2) !important;
+    right: auto !important;
+    width: var(--col) !important;
+    box-shadow: 0 0 0 1px #EEEEEE, 0 0 0 100vmax #F7F7F7;
   }
+  .app-screen.wide { --col: min(760px, calc(100vw - var(--nav-w))); }
+
+  /* Feed */
+  .home-page { max-width: none; background: #F7F7F7; padding-left: var(--nav-w); }
+  .feed-scroll > * { max-width: 600px; margin-left: auto; margin-right: auto; }
+  .feed-scroll > .adv-card { margin-bottom: 20px; }
+  .feed-scroll > .stories-section { background: #FFF; border: 1px solid #EEEEEE; border-radius: 16px; margin-top: 20px; margin-bottom: 20px; }
+  .feed-scroll .pc-post { border: 1px solid #EEEEEE; border-radius: 16px; overflow: hidden; margin-bottom: 20px; }
+  .feed-scroll .feed-poll { border: 1px solid #EEEEEE; border-radius: 16px; }
+  .adv-img { max-height: none; }
+  .bottom-nav { padding-left: calc((100% - 600px) / 2); padding-right: calc((100% - 600px) / 2); }
+
+  /* Accesso, registrazione, onboarding */
+  .shell:not(.home-page) { max-width: 480px; margin: 0 auto; box-shadow: 0 0 0 1px #EEEEEE; }
+  .shell.categories-page { max-width: 860px; }
+  .categories-page .categories-grid { grid-template-columns: repeat(4, 1fr); }
+  .shell .sticky-bottom { left: 50%; right: auto; width: 480px; transform: translateX(-50%); }
+  .shell.categories-page .sticky-bottom { width: 860px; max-width: 100%; }
+
+  /* Finestre: al centro invece che dal basso */
+  .modal-overlay { align-items: center; padding: 24px; z-index: 400; }
+  .modal-sheet { max-width: 560px; max-height: 86dvh; border-radius: 24px; animation: fadeIn .2s; }
+  .modal-handle { display: none; }
+}
+
+/* ── PC ── */
+@media (min-width: 1024px) {
+  body:has(.side-nav) { --nav-w: 240px; }
+  body:has(.side-nav) .home-header, body:has(.side-nav) .bottom-nav { display: none; }
+  body:has(.side-nav) .feed-scroll { padding-bottom: 40px; }
+
+  .side-nav {
+    position: fixed; top: 0; bottom: 0; left: 0; width: 240px; z-index: 250;
+    display: flex; flex-direction: column; gap: 4px; padding: 24px 14px;
+    background: #FFF; border-right: 1px solid #EEEEEE; overflow-y: auto;
+  }
+  .side-nav button { border: none; cursor: pointer; font-family: var(--font-body); }
+  .side-nav-logo { display: flex; align-items: center; gap: 10px; padding: 0 10px 22px; background: none; color: var(--orange); font-family: var(--font-display) !important; font-weight: 800; font-size: 28px; letter-spacing: -1px; }
+  .side-nav-item { position: relative; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; background: none; color: #333; font-size: 15px; font-weight: 600; text-align: left; transition: background .15s; }
+  .side-nav-item:hover { background: #F5F5F5; }
+  .side-nav-item.active { background: var(--orange-subtle); color: var(--orange-dark); font-weight: 700; }
+  .side-nav-dot { width: 8px; height: 8px; border-radius: 50%; background: #FF3B30; margin-left: auto; }
+  .side-nav-create { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; padding: 14px; border-radius: 14px; background: var(--orange); color: #FFF; font-size: 15px; font-weight: 700; transition: opacity .15s; }
+  .side-nav-create:hover { opacity: .88; }
+  .side-nav button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 }
