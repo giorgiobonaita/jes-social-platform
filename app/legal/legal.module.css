@@ -280,3 +280,6 @@
   .navLinks { display: none; }
   .footer { flex-direction: column; text-align: center; }
 }
+
+.anchorTarget { scroll-margin-top: 120px; }
+.anchorTarget:target { background: #FFF4EB; border-radius: 6px; }

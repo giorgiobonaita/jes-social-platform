@@ -22,34 +22,9 @@ import ChatModal from '@/components/ChatModal';
 import GroupsModal from '@/components/GroupsModal';
 import InterestsModal from '@/components/InterestsModal';
 import AvatarImg from '@/components/AvatarImg';
+import AdInfoBadge from '@/components/AdInfoBadge';
+import { ADV_GB, ADV_GNG, ADV_GES, ADV_MER, ADV_SPIDI, ADV_CAS } from '@/lib/sponsors';
 const ORANGE = '#F07B1D';
-const GNG_MAIL = 'mailto:mogideag74@gmail.com';
-
-const ADV_GB  = [
-  { imageUrl: '/adv-gb1.png',  url: 'https://www.gbsrl-studioimmobiliare.it/' },
-  { imageUrl: '/adv-gb2.png',  url: 'https://www.gbsrl-studioimmobiliare.it/' },
-  { imageUrl: '/adv-gb3.png',  url: 'https://www.gbsrl-studioimmobiliare.it/' },
-];
-const ADV_GNG = [
-  { imageUrl: '/adv-gng1.png', url: GNG_MAIL },
-  { imageUrl: '/adv-gng2.png', url: GNG_MAIL },
-  { imageUrl: '/adv-gng3.png', url: GNG_MAIL },
-];
-const ADV_GES = [
-  { imageUrl: '/adv-ges1.png', url: 'https://gescompany.it/' },
-  { imageUrl: '/adv-ges2.png', url: 'https://gescompany.it/' },
-  { imageUrl: '/adv-ges3.png', url: 'https://gescompany.it/' },
-];
-const ADV_MER = [
-  { imageUrl: '/adv-mer1.png', url: 'https://www.mercury-auctions.com/it_it/index/' },
-  { imageUrl: '/adv-mer2.png', url: 'https://www.mercury-auctions.com/it_it/index/' },
-  { imageUrl: '/adv-mer3.png', url: 'https://www.mercury-auctions.com/it_it/index/' },
-];
-const ADV_SPIDI = [
-  { imageUrl: '/adv-spidi1.png', url: 'https://www.facebook.com/profile.php?id=100077487938941' },
-  { imageUrl: '/adv-spidi2.png', url: 'https://www.facebook.com/profile.php?id=100077487938941' },
-  { imageUrl: '/adv-spidi3.png', url: 'https://www.facebook.com/profile.php?id=100077487938941' },
-];
 
 function shuffleArray<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -130,17 +105,22 @@ function buildFeed(
   const spidiBoost = now >= new Date('2026-05-07') && now < new Date('2026-05-10');
   const spidiPool = spidiBoost ? [...ADV_SPIDI, ...ADV_SPIDI, ...ADV_SPIDI, ...ADV_SPIDI] : [...ADV_SPIDI, ...ADV_SPIDI];
   const advList = isMercury
-    ? shuffleArray([...ADV_GB, ...ADV_GNG, ...ADV_GES, ...ADV_MER, ...ADV_MER, ...spidiPool])
-    : shuffleArray([...ADV_GB, ...ADV_GNG, ...ADV_GES, ...ADV_MER, ...spidiPool]);
+    ? shuffleArray([...ADV_GB, ...ADV_GNG, ...ADV_GES, ...ADV_CAS, ...ADV_MER, ...ADV_MER, ...spidiPool])
+    : shuffleArray([...ADV_GB, ...ADV_GNG, ...ADV_GES, ...ADV_CAS, ...ADV_MER, ...spidiPool]);
 
   if (isAndroid) {
-    // Android: AdMob nativo ogni 3 post
+    // Android: ogni 3 post uno spazio pubblicitario, alternando sponsor JES e AdMob
     let adSlotIdx = 0;
     for (let i = 0; i < orderedPosts.length; i++) {
       feed.push(orderedPosts[i]);
       if ((i + 1) % 3 === 0) {
         adSlotIdx++;
-        feed.push({ type: 'adv_admob', id: `adv_admob_${adSlotIdx}_${Date.now()}` });
+        if (adSlotIdx % 2 === 1) {
+          const sp = advList[((adSlotIdx - 1) / 2) % advList.length];
+          feed.push({ ...sp, type: 'adv', id: `adv_${adSlotIdx}_${Date.now()}` });
+        } else {
+          feed.push({ type: 'adv_admob', id: `adv_admob_${adSlotIdx}_${Date.now()}` });
+        }
       }
     }
   } else {
@@ -151,14 +131,14 @@ function buildFeed(
     const nextAdv = () => {
       const sp = advList[advIdx % advList.length];
       advIdx++;
-      return { type: 'adv', id: `adv_${advIdx}_${Date.now()}`, imageUrl: sp.imageUrl, url: sp.url };
+      return { ...sp, type: 'adv', id: `adv_${advIdx}_${Date.now()}` };
     };
     for (let i = 0; i < orderedPosts.length; i++) {
       feed.push(orderedPosts[i]);
       if ((i + 1) % 4 === 0) {
         if (spidiBoost && advIdx === 0) {
           advIdx++;
-          feed.push({ type: 'adv', id: `adv_spidi_first_${Date.now()}`, imageUrl: spidiRandom.imageUrl, url: spidiRandom.url });
+          feed.push({ ...spidiRandom, type: 'adv', id: `adv_spidi_first_${Date.now()}` });
         } else {
           feed.push(nextAdv());
         }
@@ -818,7 +798,7 @@ function PostCard({ post, currentUserAvatar, currentUsername, onComment, onUserP
 }
 
 // ── ADV Card ──────────────────────────────────────────────────────────────────
-function AdvCard({ imageUrl, url }: { imageUrl: string; url: string }) {
+function AdvCard({ imageUrl, url, label, ai }: { imageUrl: string; url: string; label?: string; ai?: boolean }) {
   const { t } = useLang();
   const handleClick = () => {
     if (url.startsWith('mailto:')) { window.location.href = url; } else { window.open(url, '_blank'); }
@@ -830,8 +810,9 @@ function AdvCard({ imageUrl, url }: { imageUrl: string; url: string }) {
           <svg width="11" height="11" fill="none" stroke="#888" strokeWidth="1.5" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           <span className="adv-badge-text">{t('adv_sponsored')}</span>
         </div>
+        <AdInfoBadge ai={ai} />
       </div>
-      <img className="adv-img" src={imageUrl} alt="sponsor" loading="lazy" />
+      <img className="adv-img" src={imageUrl} alt={label ?? "sponsor"} loading="lazy" />
       <div className="adv-footer">
         <div className="adv-link-btn">
           <span className="adv-link-text">{t('adv_visit_link')}</span>
@@ -922,6 +903,7 @@ function AdvArcCard({ arcType, onScopri }: { arcType: 'artisti' | 'aziende'; onS
           <svg width="11" height="11" fill="none" stroke="#888" strokeWidth="1.5" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           <span className="adv-badge-text">{t('adv_sponsored')}</span>
         </div>
+        <AdInfoBadge ai />
       </div>
       <img className="adv-img" src={img} alt="JES ARC" loading="lazy" />
       <div className="adv-footer">
@@ -1439,7 +1421,7 @@ const { t, lang } = useLang();
           <div className="spinner" style={{ marginTop: 60 }}><div className="spin" /></div>
         )}
         {feedData.map(item => {
-          if (item.type === 'adv') return <AdvCard key={item.id} imageUrl={item.imageUrl} url={item.url} />;
+          if (item.type === 'adv') return <AdvCard key={item.id} imageUrl={item.imageUrl} url={item.url} label={item.label} ai={item.ai} />;
           if (item.type === 'adv_admob') return <AdvAdMobCard key={item.id} />;
           if (item.type === 'adv_arc') return <AdvArcCard key={item.id} arcType={item.arcType} onScopri={() => setArcModalType(item.arcType)} />;
           if (item.type === 'poll') return (

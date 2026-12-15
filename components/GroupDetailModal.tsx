@@ -5,6 +5,8 @@ import { compressImage } from '@/lib/compressImage';
 import { createNotification } from '@/lib/notifications';
 import AvatarImg from './AvatarImg';
 import { useLang, T } from '@/lib/i18n';
+import AdInfoBadge from '@/components/AdInfoBadge';
+import { ALL_SPONSORS } from '@/lib/sponsors';
 
 const OFFICIAL_GROUPS = [
   'Pittura', 'Scultura', 'Moda e Fashion', 'Antiquariato', 'Letteratura', 'Fotografia', 'Cucina Chef', 'Tattoo',
@@ -28,24 +30,6 @@ function getGroupDescription(name: string, description: string, t: (k: string) =
 }
 
 const ORANGE = '#F07B1D';
-
-const PARTNER_ADV = [
-  { img: '/adv-gb1.png',  url: 'https://www.gbsrl-studioimmobiliare.it/', label: 'GB Studio Immobiliare' },
-  { img: '/adv-gb2.png',  url: 'https://www.gbsrl-studioimmobiliare.it/', label: 'GB Studio Immobiliare' },
-  { img: '/adv-gb3.png',  url: 'https://www.gbsrl-studioimmobiliare.it/', label: 'GB Studio Immobiliare' },
-  { img: '/adv-ges1.png', url: 'https://gescompany.it/',                  label: 'GES Company' },
-  { img: '/adv-ges2.png', url: 'https://gescompany.it/',                  label: 'GES Company' },
-  { img: '/adv-ges3.png', url: 'https://gescompany.it/',                  label: 'GES Company' },
-  { img: '/adv-mer1.png', url: 'https://www.mercury-auctions.com/it_it/index/', label: 'Mercury Auctions' },
-  { img: '/adv-mer2.png', url: 'https://www.mercury-auctions.com/it_it/index/', label: 'Mercury Auctions' },
-  { img: '/adv-mer3.png', url: 'https://www.mercury-auctions.com/it_it/index/', label: 'Mercury Auctions' },
-  { img: '/adv-gng1.png', url: 'mailto:mogideag74@gmail.com',             label: 'G.N.G Agency' },
-  { img: '/adv-gng2.png', url: 'mailto:mogideag74@gmail.com',             label: 'G.N.G Agency' },
-  { img: '/adv-gng3.png', url: 'mailto:mogideag74@gmail.com',             label: 'G.N.G Agency' },
-  { img: '/adv-spidi1.png', url: 'https://www.facebook.com/profile.php?id=100077487938941', label: 'Sponsor Spidi' },
-  { img: '/adv-spidi2.png', url: 'https://www.facebook.com/profile.php?id=100077487938941', label: 'Sponsor Spidi' },
-  { img: '/adv-spidi3.png', url: 'https://www.facebook.com/profile.php?id=100077487938941', label: 'Sponsor Spidi' },
-];
 
 export interface Group {
   id: string;
@@ -384,11 +368,12 @@ export default function GroupDetail({ group, joined, onBack, onToggleJoin, onPos
             <span style={{ fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 14, color: '#111' }}>{tl('sponsor_jes')}</span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 2, padding: '0 2px' }}>
-            {PARTNER_ADV.map((adv, i) => (
+            {ALL_SPONSORS.map((adv, i) => (
               <a key={i} href={adv.url} target={adv.url.startsWith('mailto') ? undefined : '_blank'} rel="noopener noreferrer"
                 style={{ display: 'block', aspectRatio: '1', overflow: 'hidden', position: 'relative' }}>
-                <img src={adv.img} alt={adv.label}
+                <img src={adv.imageUrl} alt={adv.label}
                   style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                <AdInfoBadge ai={adv.ai} compact />
               </a>
             ))}
           </div>

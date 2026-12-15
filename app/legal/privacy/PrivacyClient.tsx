@@ -118,7 +118,7 @@ export default function PrivacyClient() {
               <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer" className={s.linkOrange}>Supabase Privacy Policy</a>.
             </li>
             <li><strong>Google LLC (Google Fonts):</strong> the visitor&apos;s IP is transmitted to Google when fonts are loaded.</li>
-            <li><strong>Sponsor partners:</strong> sponsored posts are static content with external links. JES does not transmit personal data to sponsors.</li>
+            <li id="advertising" className={s.anchorTarget}><strong>Sponsor partners:</strong> sponsored posts are static content with external links. JES does not transmit personal data to sponsors.</li>
             <li><strong>Competent authorities:</strong> where required by law or court order.</li>
           </ul>
         </div>
