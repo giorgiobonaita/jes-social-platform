@@ -6,6 +6,8 @@ import { createNotification } from '@/lib/notifications';
 import AvatarImg from './AvatarImg';
 import { useLang, T } from '@/lib/i18n';
 import AdInfoBadge from '@/components/AdInfoBadge';
+import AdLangButton from '@/components/AdLangButton';
+import AdCreative from '@/components/AdCreative';
 import { ALL_SPONSORS } from '@/lib/sponsors';
 
 const OFFICIAL_GROUPS = [
@@ -366,13 +368,13 @@ export default function GroupDetail({ group, joined, onBack, onToggleJoin, onPos
           <div style={{ padding: '14px 16px 10px', display: 'flex', alignItems: 'center', gap: 8 }}>
             <svg width="16" height="16" fill="none" stroke={ORANGE} strokeWidth="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             <span style={{ fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 14, color: '#111' }}>{tl('sponsor_jes')}</span>
+            <AdLangButton />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 2, padding: '0 2px' }}>
             {ALL_SPONSORS.map((adv, i) => (
               <a key={i} href={adv.url} target={adv.url.startsWith('mailto') ? undefined : '_blank'} rel="noopener noreferrer"
                 style={{ display: 'block', aspectRatio: '1', overflow: 'hidden', position: 'relative' }}>
-                <img src={adv.imageUrl} alt={adv.label}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                <AdCreative imageUrl={adv.imageUrl} alt={adv.label} />
                 <AdInfoBadge ai={adv.ai} compact />
               </a>
             ))}

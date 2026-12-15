@@ -308,7 +308,14 @@ html, body { height: 100%; font-family: var(--font-body); background: #FFFFFF; c
 .ad-info-link { font-family: var(--font-body); font-weight: 600; font-size: 13px; color: var(--teal); text-align: center; text-decoration: underline; }
 .ad-info-badge:hover { background: #EBEBEB; }
 .ad-info-badge.compact { position: absolute; top: 6px; right: 6px; margin: 0; padding: 4px 6px; background: rgba(0,0,0,.65); color: #FFF; }
-.adv-img { width: 100%; height: auto; max-height: 420px; object-fit: contain; display: block; }
+/* Creatività sponsor: immagine quadrata con eventuale testo tradotto sopra */
+.ad-creative { position: relative; aspect-ratio: 1; width: 100%; max-width: 420px; margin: 0 auto; container-type: inline-size; overflow: hidden; }
+.ad-creative img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ad-lang-badge { margin-left: auto; }
+.ad-lang-badge + .ad-info-badge { margin-left: 0; }
+.ad-lang-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-height: 60dvh; overflow-y: auto; }
+.ad-lang-list button { padding: 11px 8px; border-radius: 10px; border: 1.5px solid transparent; background: #F5F5F5; color: #333; font-family: var(--font-body); font-weight: 600; font-size: 14px; cursor: pointer; }
+.ad-lang-list button.active { border-color: var(--orange); background: var(--orange-subtle); color: var(--orange-dark); }
 .adv-footer { padding: 16px 16px 12px; }
 .adv-link-btn { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--orange); border-radius: 12px; padding: 12px; }
 .adv-link-text { font-family: var(--font-body); font-weight: 700; font-size: 13px; color: #FFF; }
@@ -602,7 +609,7 @@ html, body { height: 100%; font-family: var(--font-body); background: #FFFFFF; c
   .feed-scroll > .stories-section { background: #FFF; border: 1px solid #EEEEEE; border-radius: 16px; margin-top: 20px; margin-bottom: 20px; }
   .feed-scroll .pc-post { border: 1px solid #EEEEEE; border-radius: 16px; overflow: hidden; margin-bottom: 20px; }
   .feed-scroll .feed-poll { border: 1px solid #EEEEEE; border-radius: 16px; }
-  .adv-img { max-height: none; }
+  .ad-creative { max-width: none; }
   .bottom-nav { padding-left: calc((100% - 600px) / 2); padding-right: calc((100% - 600px) / 2); }
 
   /* Accesso, registrazione, onboarding */

@@ -23,6 +23,9 @@ import GroupsModal from '@/components/GroupsModal';
 import InterestsModal from '@/components/InterestsModal';
 import AvatarImg from '@/components/AvatarImg';
 import AdInfoBadge from '@/components/AdInfoBadge';
+import AdLangButton from '@/components/AdLangButton';
+import AdCreative from '@/components/AdCreative';
+import { useAdLang } from '@/lib/adLang';
 import { ADV_GB, ADV_GNG, ADV_GES, ADV_MER, ADV_SPIDI, ADV_CAS } from '@/lib/sponsors';
 const ORANGE = '#F07B1D';
 
@@ -799,6 +802,7 @@ function PostCard({ post, currentUserAvatar, currentUsername, onComment, onUserP
 
 // ── ADV Card ──────────────────────────────────────────────────────────────────
 function AdvCard({ imageUrl, url, label, ai }: { imageUrl: string; url: string; label?: string; ai?: boolean }) {
+  const { adLang } = useAdLang();
   const { t } = useLang();
   const handleClick = () => {
     if (url.startsWith('mailto:')) { window.location.href = url; } else { window.open(url, '_blank'); }
@@ -810,12 +814,13 @@ function AdvCard({ imageUrl, url, label, ai }: { imageUrl: string; url: string; 
           <svg width="11" height="11" fill="none" stroke="#888" strokeWidth="1.5" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           <span className="adv-badge-text">{t('adv_sponsored')}</span>
         </div>
+        <AdLangButton />
         <AdInfoBadge ai={ai} />
       </div>
-      <img className="adv-img" src={imageUrl} alt={label ?? "sponsor"} loading="lazy" />
+      <AdCreative imageUrl={imageUrl} alt={label ?? 'sponsor'} />
       <div className="adv-footer">
         <div className="adv-link-btn">
-          <span className="adv-link-text">{t('adv_visit_link')}</span>
+          <span className="adv-link-text">{T[adLang].adv_visit_link}</span>
           <svg width="14" height="14" fill="none" stroke="white" strokeWidth="2.5" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </div>
       </div>
@@ -894,6 +899,7 @@ function AdvAdMobCard() {
 
 // ── JES ARC ADV Card ─────────────────────────────────────────────────────────
 function AdvArcCard({ arcType, onScopri }: { arcType: 'artisti' | 'aziende'; onScopri: () => void }) {
+  const { adLang } = useAdLang();
   const { t } = useLang();
   const img = arcType === 'artisti' ? '/adv-arc-artisti.png' : '/adv-arc-aziende.png';
   return (
@@ -903,12 +909,13 @@ function AdvArcCard({ arcType, onScopri }: { arcType: 'artisti' | 'aziende'; onS
           <svg width="11" height="11" fill="none" stroke="#888" strokeWidth="1.5" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           <span className="adv-badge-text">{t('adv_sponsored')}</span>
         </div>
+        <AdLangButton />
         <AdInfoBadge ai />
       </div>
-      <img className="adv-img" src={img} alt="JES ARC" loading="lazy" />
+      <AdCreative imageUrl={img} alt="JES ARC" />
       <div className="adv-footer">
         <div className="adv-link-btn" style={{ cursor: 'pointer' }} onClick={onScopri}>
-          <span className="adv-link-text">Scopri di più</span>
+          <span className="adv-link-text">{T[adLang].adv_discover}</span>
           <svg width="14" height="14" fill="none" stroke="white" strokeWidth="2.5" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </div>
       </div>
