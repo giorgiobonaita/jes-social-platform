@@ -26,7 +26,8 @@ import AdInfoBadge from '@/components/AdInfoBadge';
 import AdLangButton from '@/components/AdLangButton';
 import AdCreative from '@/components/AdCreative';
 import { useAdLang } from '@/lib/adLang';
-import { ADV_GB, ADV_GNG, ADV_GES, ADV_MER, ADV_SPIDI, ADV_CAS } from '@/lib/sponsors';
+import type { SponsorAd } from '@/lib/sponsors';
+import { useAds } from '@/lib/ads';
 const ORANGE = '#F07B1D';
 
 function shuffleArray<T>(arr: T[]): T[] {
@@ -74,6 +75,7 @@ function scorePosts(posts: any[], categoryScores: Record<string, number>, intere
 
 function buildFeed(
   posts: any[],
+  sponsors: SponsorAd[],
   viewerUsername?: string | null,
   userType?: string | null,
   categoryScores?: Record<string, number> | null,
@@ -104,12 +106,10 @@ function buildFeed(
 
   const feed: any[] = [];
   const isMercury = viewerUsername === 'giuseppemercury';
-  const now = new Date();
-  const spidiBoost = now >= new Date('2026-05-07') && now < new Date('2026-05-10');
-  const spidiPool = spidiBoost ? [...ADV_SPIDI, ...ADV_SPIDI, ...ADV_SPIDI, ...ADV_SPIDI] : [...ADV_SPIDI, ...ADV_SPIDI];
-  const advList = isMercury
-    ? shuffleArray([...ADV_GB, ...ADV_GNG, ...ADV_GES, ...ADV_CAS, ...ADV_MER, ...ADV_MER, ...spidiPool])
-    : shuffleArray([...ADV_GB, ...ADV_GNG, ...ADV_GES, ...ADV_CAS, ...ADV_MER, ...spidiPool]);
+  const advList = shuffleArray(sponsors.flatMap(sp => {
+    const weight = (sp.weight ?? 1) + (isMercury && sp.label === 'Mercury Auctions' ? 1 : 0);
+    return Array<SponsorAd>(weight).fill(sp);
+  }));
 
   if (isAndroid) {
     // Android: ogni 3 post uno spazio pubblicitario, alternando sponsor JES e AdMob
@@ -130,7 +130,6 @@ function buildFeed(
     // Web: pubblicità clienti ogni 4 post
     let advIdx = 0;
     let arcInserted = false;
-    const spidiRandom = ADV_SPIDI[Math.floor(Math.random() * ADV_SPIDI.length)];
     const nextAdv = () => {
       const sp = advList[advIdx % advList.length];
       advIdx++;
@@ -139,12 +138,7 @@ function buildFeed(
     for (let i = 0; i < orderedPosts.length; i++) {
       feed.push(orderedPosts[i]);
       if ((i + 1) % 4 === 0) {
-        if (spidiBoost && advIdx === 0) {
-          advIdx++;
-          feed.push({ ...spidiRandom, type: 'adv', id: `adv_spidi_first_${Date.now()}` });
-        } else {
-          feed.push(nextAdv());
-        }
+        feed.push(nextAdv());
         if (!arcInserted && advIdx === 2) {
           if (userType && ARTIST_TYPES.includes(userType)) {
             feed.push({ type: 'adv_arc', id: `adv_arc_${Date.now()}`, arcType: 'artisti' });
@@ -1092,7 +1086,8 @@ const { t, lang } = useLang();
   }, [isNative, profileVisible, commentsVisible, notifVisible, storyVisible, imageViewerVisible, createPostVisible, createTextPostVisible, showInterests, createMenuVisible]);
 
   const allPosts = useMemo(() => [...groupPosts, ...dbPosts], [groupPosts, dbPosts]);
-  const feedData = useMemo(() => buildFeed(allPosts, myUsername, userType, categoryScores, interests, algoActive, isAndroid), [allPosts, myUsername, userType, categoryScores, interests, algoActive, isAndroid]);
+  const { sponsors } = useAds();
+  const feedData = useMemo(() => buildFeed(allPosts, sponsors, myUsername, userType, categoryScores, interests, algoActive, isAndroid), [allPosts, sponsors, myUsername, userType, categoryScores, interests, algoActive, isAndroid]);
 
   // Apre il profilo di un utente in modo robusto: su web risolve sempre lo username
   // reale dall'id (ignorando eventuali fallback tipo "utente") e naviga a /profile/{username};

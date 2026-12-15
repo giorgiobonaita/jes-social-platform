@@ -1,6 +1,7 @@
 'use client';
 import { useLayoutEffect, useRef } from 'react';
-import { AD_COPY, AD_LAYOUT, type AdBlock, type AdLang } from '@/lib/adCopy';
+import type { AdBlock, AdLang } from '@/lib/adCopy';
+import { adAsset, useAds } from '@/lib/ads';
 import { useAdLang } from '@/lib/adLang';
 
 const pct = (v: number) => `${(v / 810) * 100}%`;
@@ -54,12 +55,15 @@ function TextBlock({ block, copy, lang }: { block: AdBlock; copy: string[]; lang
 // Creatività sponsor nella lingua scelta. imageUrl è l'originale italiano (/adv-<nome>.png).
 export default function AdCreative({ imageUrl, alt }: { imageUrl: string; alt: string }) {
   const { adLang } = useAdLang();
+  const ads = useAds();
   const name = imageUrl.replace(/^\/adv-|\.png$/g, '');
-  const copy = adLang === 'it' ? undefined : AD_COPY[name]?.[adLang];
+  const layout = ads.layout[name];
+  // Senza testi tradotti resta l'originale italiano.
+  const copy = adLang === 'it' || !layout ? undefined : ads.copy[name]?.[adLang];
   return (
     <div className="ad-creative">
-      <img src={copy ? `/adv-clean/${name}.webp` : imageUrl} alt={copy ? `${alt}: ${copy[0]}` : alt} loading="lazy" />
-      {copy && AD_LAYOUT[name].map((block, i) => <TextBlock key={i} block={block} copy={copy} lang={adLang as AdLang} />)}
+      <img src={adAsset(copy ? `/adv-clean/${name}.webp` : imageUrl)} alt={copy ? `${alt}: ${copy[0]}` : alt} loading="lazy" />
+      {copy && layout.map((block, i) => <TextBlock key={i} block={block} copy={copy} lang={adLang as AdLang} />)}
     </div>
   );
 }

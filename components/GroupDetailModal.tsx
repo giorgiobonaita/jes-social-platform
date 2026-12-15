@@ -8,7 +8,7 @@ import { useLang, T } from '@/lib/i18n';
 import AdInfoBadge from '@/components/AdInfoBadge';
 import AdLangButton from '@/components/AdLangButton';
 import AdCreative from '@/components/AdCreative';
-import { ALL_SPONSORS } from '@/lib/sponsors';
+import { useAds } from '@/lib/ads';
 
 const OFFICIAL_GROUPS = [
   'Pittura', 'Scultura', 'Moda e Fashion', 'Antiquariato', 'Letteratura', 'Fotografia', 'Cucina Chef', 'Tattoo',
@@ -188,6 +188,7 @@ interface Props {
 
 export default function GroupDetail({ group, joined, onBack, onToggleJoin, onPostPublished }: Props) {
   const { t, lang } = useLang();
+  const { sponsors } = useAds();
   const tl = (k: string) => T[lang][k] ?? T['en'][k] ?? k;
   const [localJoined, setLocalJoined]       = useState(joined);
   const [posts, setPosts]                   = useState<Post[]>([]);
@@ -371,7 +372,7 @@ export default function GroupDetail({ group, joined, onBack, onToggleJoin, onPos
             <AdLangButton />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 2, padding: '0 2px' }}>
-            {ALL_SPONSORS.map((adv, i) => (
+            {sponsors.map((adv, i) => (
               <a key={i} href={adv.url} target={adv.url.startsWith('mailto') ? undefined : '_blank'} rel="noopener noreferrer"
                 style={{ display: 'block', aspectRatio: '1', overflow: 'hidden', position: 'relative' }}>
                 <AdCreative imageUrl={adv.imageUrl} alt={adv.label} />

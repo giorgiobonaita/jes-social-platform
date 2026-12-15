@@ -20,6 +20,7 @@ try {
   if (fs.existsSync(nextDir)) { fs.rmSync(nextDir, { recursive: true, force: true }); console.log('✓ .next cache cleared'); }
 
   execSync('npm run build', { stdio: 'inherit', env: { ...process.env, MOBILE_BUILD: 'true' } });
+  execSync('node scripts/strip-ad-images.js', { stdio: 'inherit' });
 } finally {
   if (fs.existsSync(apiTmp))     { fs.renameSync(apiTmp, apiDir);         console.log('✓ app/api restored'); }
   if (fs.existsSync(profileTmp)) { fs.renameSync(profileTmp, profileDir); console.log('✓ profile/[username] restored'); }
